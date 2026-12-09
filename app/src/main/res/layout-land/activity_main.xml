@@ -1,0 +1,610 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cyber_bg_deep"
+    android:orientation="vertical">
+
+    <!-- Top Cyber HUD Header Bar -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cyber_bg_navy"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="4dp">
+
+        <com.janiai.assistant.ui.views.RotatingHexView
+            android:id="@+id/hexEmblem"
+            android:layout_width="28dp"
+            android:layout_height="28dp" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvHeaderTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="JANI AI v1.0"
+                android:textColor="@color/cyber_cyan"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvHeaderSub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="Live Cyber HUD • Urdu Voice"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="9sp" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvHeaderStatusPill"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_badge_neutral"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="2dp"
+            android:text="Live • Connected • Active"
+            android:textColor="@color/cyber_cyan"
+            android:textSize="9sp" />
+
+        <Button
+            android:id="@+id/btnLockToggle"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:layout_marginEnd="4dp"
+            android:minHeight="0dp"
+            android:text="UNLOCKED"
+            android:textColor="@color/cyber_cyan"
+            android:textSize="9sp" />
+
+        <Button
+            android:id="@+id/btnToggleLandscape"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="28dp"
+            android:minHeight="0dp"
+            android:text="Portrait HUD"
+            android:textColor="@color/cyber_cyan"
+            android:textSize="9sp" />
+    </LinearLayout>
+
+    <!-- Zero-Scroll 4-Column Landscape Cyber HUD Grid -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="horizontal"
+        android:padding="5dp">
+
+        <!-- Column 1: Left Navigation Menu (Zero Scroll) -->
+        <LinearLayout
+            android:layout_width="118dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
+            android:background="@drawable/bg_card"
+            android:orientation="vertical"
+            android:padding="4dp">
+
+            <Button
+                android:id="@+id/navHome"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:minHeight="0dp"
+                android:text="Home"
+                android:textColor="@color/cyber_cyan"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/navVoice"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:minHeight="0dp"
+                android:text="Voice Assistant"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/navSystem"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:minHeight="0dp"
+                android:text="System Control"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/navFiles"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:minHeight="0dp"
+                android:text="File Manager"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/navTools"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:minHeight="0dp"
+                android:text="AI Tools"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/navSettings"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:minHeight="0dp"
+                android:text="Settings"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="10sp" />
+
+            <Button
+                android:id="@+id/navAbout"
+                style="@style/Widget.MaterialComponents.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="start|center_vertical"
+                android:minHeight="0dp"
+                android:text="About"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <!-- Column 2: System Status + Holo Globe + AI Core (Zero Scroll) -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
+            android:layout_weight="1.05"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1.2"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="6dp">
+
+                <TextView
+                    android:id="@+id/tvSystemOnline"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:text="SYSTEM · ONLINE"
+                    android:textColor="@color/cyber_cyan"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvCpuLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CPU 0%"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="8sp" />
+
+                <ProgressBar
+                    android:id="@+id/progCpu"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:max="100"
+                    android:progressTint="@color/cyber_cyan" />
+
+                <TextView
+                    android:id="@+id/tvMemLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="MEM 0%"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="8sp" />
+
+                <ProgressBar
+                    android:id="@+id/progMem"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:max="100"
+                    android:progressTint="@color/cyber_cyan_dim" />
+
+                <TextView
+                    android:id="@+id/tvStorageLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="STO 0%"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="8sp" />
+
+                <ProgressBar
+                    android:id="@+id/progStorage"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:max="100"
+                    android:progressTint="@color/cyber_cyan" />
+
+                <com.janiai.assistant.ui.views.SparklineView
+                    android:id="@+id/sparklineView"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_marginTop="2dp"
+                    android:layout_weight="1" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="0.85"
+                android:background="@drawable/bg_card"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="4dp">
+
+                <com.janiai.assistant.ui.views.HoloGlobeView
+                    android:id="@+id/holoGlobeView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="0.7"
+                android:background="@drawable/bg_card"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:padding="6dp">
+
+                <TextView
+                    android:id="@+id/tvAiCoreInfo"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:maxLines="4"
+                    android:text="AI CORE · URDU\nWake: Jani baat suno\nSound: ON"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="8sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Column 3: Center Hero Avatar + Hex Banner + Waveform + MIC -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="5dp"
+            android:layout_weight="1.15"
+            android:background="@drawable/bg_card"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="6dp">
+
+            <com.janiai.assistant.ui.views.CyberAvatarView
+                android:id="@+id/cyberAvatarView"
+                android:layout_width="96dp"
+                android:layout_height="0dp"
+                android:layout_weight="1.2" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:background="@drawable/bg_badge_neutral"
+                android:fontFamily="monospace"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="2dp"
+                android:text="JANI AI · Urdu Cyber Assistant"
+                android:textColor="@color/cyber_cyan"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <com.janiai.assistant.ui.views.WaveformVisualizerView
+                android:id="@+id/waveformView"
+                android:layout_width="match_parent"
+                android:layout_height="20dp"
+                android:layout_marginTop="4dp" />
+
+            <Button
+                android:id="@+id/btnCenterMic"
+                android:layout_width="54dp"
+                android:layout_height="54dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_mic_circle"
+                android:fontFamily="monospace"
+                android:text="MIC"
+                android:textColor="@color/cyber_cyan"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvMicStandbyPill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:text="Standby (MIC OFF · Wake: Jani baat suno)"
+                android:textColor="@color/cyber_text_secondary"
+                android:textSize="8sp" />
+        </LinearLayout>
+
+        <!-- Column 4: Clock/Weather + Live Activity + Quick Actions (Zero Scroll) -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1.3"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/cardWeatherClock"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="5dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvDigitalClock"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="00:00:00"
+                        android:textColor="@color/cyber_cyan"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvCurrentDate"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="--"
+                        android:textColor="@color/cyber_text_secondary"
+                        android:textSize="8sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tvWeatherTemp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="monospace"
+                        android:text="--°C"
+                        android:textColor="@color/cyber_text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvWeatherDetail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tap weather"
+                        android:textColor="@color/cyber_text_secondary"
+                        android:textSize="8sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <Button
+                android:id="@+id/btnOpenTtsBanner"
+                android:layout_width="match_parent"
+                android:layout_height="26dp"
+                android:layout_marginTop="4dp"
+                android:backgroundTint="@color/cyber_amber"
+                android:minHeight="0dp"
+                android:text="Urdu TTS missing · Open TTS Settings"
+                android:textColor="@color/cyber_bg_deep"
+                android:textSize="9sp"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="4dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_card"
+                android:orientation="vertical"
+                android:padding="6dp">
+
+                <TextView
+                    android:id="@+id/tvRouteBadge"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:maxLines="1"
+                    android:text="LIVE LINK READY..."
+                    android:textColor="@color/cyber_cyan"
+                    android:textSize="9sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/tvLastInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="Input: —"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="9sp" />
+
+                <TextView
+                    android:id="@+id/tvResponseOutput"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:fontFamily="monospace"
+                    android:maxLines="4"
+                    android:text="جانی اے آئی تیار ہے۔"
+                    android:textColor="@color/cyber_text_primary"
+                    android:textSize="10sp" />
+
+                <TextView
+                    android:id="@+id/tvLiveActivityFeed"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFamily="monospace"
+                    android:maxLines="2"
+                    android:text="[00:00] HUD initialized"
+                    android:textColor="@color/cyber_text_secondary"
+                    android:textSize="8sp" />
+
+                <Button
+                    android:id="@+id/btnJumpBlockedSetting"
+                    android:layout_width="match_parent"
+                    android:layout_height="28dp"
+                    android:backgroundTint="@color/cyber_amber"
+                    android:minHeight="0dp"
+                    android:text="Open Missing Setting"
+                    android:textColor="@color/cyber_bg_deep"
+                    android:textSize="9sp"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/btnQuickWake"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="3dp"
+                    android:layout_weight="1"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="2dp"
+                    android:text="Wake"
+                    android:textColor="@color/cyber_cyan"
+                    android:textSize="9sp" />
+
+                <Button
+                    android:id="@+id/btnQuickConsole"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="3dp"
+                    android:layout_weight="1"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="2dp"
+                    android:text="Console"
+                    android:textColor="@color/cyber_cyan"
+                    android:textSize="9sp" />
+
+                <Button
+                    android:id="@+id/btnQuickSearch"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="28dp"
+                    android:layout_marginEnd="3dp"
+                    android:layout_weight="1"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="2dp"
+                    android:text="Search"
+                    android:textColor="@color/cyber_cyan"
+                    android:textSize="9sp" />
+
+                <Button
+                    android:id="@+id/btnQuickDiagnostics"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="0dp"
+                    android:layout_height="28dp"
+                    android:layout_weight="1"
+                    android:minHeight="0dp"
+                    android:paddingHorizontal="2dp"
+                    android:text="Diag"
+                    android:textColor="@color/cyber_cyan"
+                    android:textSize="9sp" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Bottom Command Status Bar + Input -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/cyber_bg_navy"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp">
+
+        <EditText
+            android:id="@+id/etTextCommand"
+            android:layout_width="0dp"
+            android:layout_height="34dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_badge_neutral"
+            android:hint="LIVE LINK READY... Type command"
+            android:imeOptions="actionSend"
+            android:inputType="text"
+            android:paddingHorizontal="10dp"
+            android:textColor="@color/cyber_text_primary"
+            android:textColorHint="@color/cyber_text_secondary"
+            android:textSize="11sp" />
+
+        <Button
+            android:id="@+id/btnSendCommand"
+            android:layout_width="wrap_content"
+            android:layout_height="34dp"
+            android:backgroundTint="@color/cyber_cyan"
+            android:minHeight="0dp"
+            android:text="Send"
+            android:textColor="@color/cyber_bg_deep"
+            android:textSize="10sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+</LinearLayout>

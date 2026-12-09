@@ -1,0 +1,2 @@
+-keep class com.janiai.assistant.** { *; }
+-dontwarn org.json.**

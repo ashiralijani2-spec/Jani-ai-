@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Orbitron', 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: #020813;
+    color: #ecfeff;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+@keyframes cyberSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cyberSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes cyberFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes cyberPulseRing {
+  0% { transform: scale(0.95); opacity: 0.75; }
+  70% { transform: scale(1.22); opacity: 0; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+
+@keyframes cyberStripes {
+  0% { background-position: 0 0; }
+  100% { background-position: 36px 0; }
+}
+
+@keyframes cyberScan {
+  0% { transform: translateY(-100%); opacity: 0; }
+  20% { opacity: 0.45; }
+  80% { opacity: 0.45; }
+  100% { transform: translateY(400%); opacity: 0; }
+}
+
+.cyber-chamfer {
+  clip-path: polygon(
+    14px 0%,
+    calc(100% - 14px) 0%,
+    100% 14px,
+    100% calc(100% - 14px),
+    calc(100% - 14px) 100%,
+    14px 100%,
+    0% calc(100% - 14px),
+    0% 14px
+  );
+}
+
+.cyber-chamfer-sm {
+  clip-path: polygon(
+    9px 0%,
+    calc(100% - 9px) 0%,
+    100% 9px,
+    100% calc(100% - 9px),
+    calc(100% - 9px) 100%,
+    9px 100%,
+    0% calc(100% - 9px),
+    0% 9px
+  );
+}
+
+.cyber-hex {
+  clip-path: polygon(6% 0%, 94% 0%, 100% 50%, 94% 100%, 6% 100%, 0% 50%);
+}
+
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(0, 243, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 243, 255, 0.06) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+.cyber-stripes-bg {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 243, 255, 0.16) 0px,
+    rgba(0, 243, 255, 0.16) 8px,
+    transparent 8px,
+    transparent 18px
+  );
+  background-size: 36px 36px;
+  animation: cyberStripes 1.6s linear infinite;
+}
+
+.cyber-glow-text {
+  text-shadow: 0 0 12px rgba(0, 243, 255, 0.55);
+}
+
+.cyber-card {
+  background: linear-gradient(160deg, rgba(6, 22, 48, 0.92), rgba(2, 10, 24, 0.96));
+  border: 1px solid rgba(0, 243, 255, 0.34);
+  box-shadow: inset 0 0 22px rgba(0, 184, 255, 0.08), 0 0 18px rgba(0, 184, 255, 0.09);
+}
+
+.animate-spin-slow {
+  animation: cyberSpinSlow 16s linear infinite;
+}
+
+.animate-spin-reverse {
+  animation: cyberSpinReverse 11s linear infinite;
+}
+
+.animate-float {
+  animation: cyberFloat 3.6s ease-in-out infinite;
+}
+
+.animate-pulse-ring {
+  animation: cyberPulseRing 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}

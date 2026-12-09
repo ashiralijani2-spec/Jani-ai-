@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JANI AI</string>
+    <string name="settings_title">Cyber HUD Settings &amp; Key Pool</string>
+    <string name="profile_title">Commander Profile &amp; Voice Unlock</string>
+    <string name="dummy_web_title">Safe Dummy Test Sandbox</string>
+    <string name="accessibility_service_label">JANI AI Step-by-Step Clicker</string>
+    <string name="accessibility_service_description">User-triggered step-by-step UI helper for clicking, scrolling, and typing without background scanning.</string>
+</resources>

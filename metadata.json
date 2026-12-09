@@ -1,0 +1,6 @@
+{
+  "name": "JANI AI — Live Cyber HUD",
+  "description": "Native Android Kotlin voice assistant with a dark deep-navy and cyber-cyan HUD, multi-key Gemini failover, heavy synthesized audio, and GitHub Actions APK build.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
