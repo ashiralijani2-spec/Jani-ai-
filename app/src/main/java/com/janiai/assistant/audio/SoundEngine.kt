@@ -122,13 +122,15 @@ class SoundEngine(
                     .setTransferMode(AudioTrack.MODE_STATIC)
                     .build()
 
-                track.write(buffer, 0, buffer.size)
-                track.play()
-                val sleepMs = steps.sumOf { it.durationMs }.toLong() + 40L
-                Thread.sleep(sleepMs)
-                track.stop()
+                if (track.state == AudioTrack.STATE_INITIALIZED) {
+                    track.write(buffer, 0, buffer.size)
+                    track.play()
+                    val sleepMs = steps.sumOf { it.durationMs }.toLong() + 40L
+                    Thread.sleep(sleepMs)
+                    track.stop()
+                }
                 track.release()
-            } catch (_: Exception) {
+            } catch (_: Throwable) {
             }
         }
     }

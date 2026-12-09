@@ -68,8 +68,10 @@ class MainActivity : AppCompatActivity() {
             diagnosticsManager.logFault("VoiceEngine", err)
         }
         voiceEngine.onTtsStatusChanged = { urduOk ->
-            binding.btnOpenTtsBanner.visibility = if (urduOk) View.GONE else View.VISIBLE
-            refreshHudState()
+            if (!isFinishing && !isDestroyed) {
+                binding.btnOpenTtsBanner.visibility = if (urduOk) View.GONE else View.VISIBLE
+                refreshHudState()
+            }
         }
         localRouter = LocalCommandRouter(this, settingsStore, profileManager, diagnosticsManager, telemetry)
 
@@ -87,6 +89,7 @@ class MainActivity : AppCompatActivity() {
         voiceEngine.onHostForegroundChanged(true)
         voiceEngine.refreshUrduTtsAvailability()
         refreshHudState()
+        hudHandler.removeCallbacks(hudTicker)
         hudHandler.post(hudTicker)
         // Strictly NO auto-toggling of microphone on resume!
         // Mic stays OFF until user taps ON, and stays ON until user taps OFF.
@@ -451,18 +454,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateClockAndMetrics() {
-        val now = Date()
-        binding.tvDigitalClock.text = clockFmt.format(now)
-        binding.tvCurrentDate.text = dateFmt.format(now)
+        try {
+            val now = Date()
+            binding.tvDigitalClock.text = clockFmt.format(now)
+            binding.tvCurrentDate.text = dateFmt.format(now)
 
-        val snap = telemetry.readSystemMetrics()
-        binding.progCpu.progress = snap.cpuPercent
-        binding.progMem.progress = snap.memoryPercent
-        binding.progStorage.progress = snap.storagePercent
-        binding.tvCpuLabel.text = "CPU ${snap.cpuPercent}%"
-        binding.tvMemLabel.text = "MEM ${snap.memoryPercent}%"
-        binding.tvStorageLabel.text = "STO ${snap.storagePercent}%"
-        binding.tvSystemOnline.text = if (snap.isOnline) "SYSTEM · ONLINE" else "SYSTEM · OFFLINE"
+            val snap = telemetry.readSystemMetrics()
+            binding.progCpu.progress = snap.cpuPercent
+            binding.progMem.progress = snap.memoryPercent
+            binding.progStorage.progress = snap.storagePercent
+            binding.tvCpuLabel.text = "CPU ${snap.cpuPercent}%"
+            binding.tvMemLabel.text = "MEM ${snap.memoryPercent}%"
+            binding.tvStorageLabel.text = "STO ${snap.storagePercent}%"
+            binding.tvSystemOnline.text = if (snap.isOnline) "SYSTEM · ONLINE" else "SYSTEM · OFFLINE"
+        } catch (t: Throwable) {
+            diagnosticsManager.logFault("HUDTicker", t.localizedMessage ?: "Metrics error")
+        }
     }
 
     private fun refreshWeather() {

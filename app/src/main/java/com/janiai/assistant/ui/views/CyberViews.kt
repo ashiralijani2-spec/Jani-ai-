@@ -150,39 +150,51 @@ private object BlueprintEarthRenderer {
         return Triple(cx + (x0 * radius).toFloat(), cy - (y * radius).toFloat(), z.toFloat())
     }
 
+    private val reusableClipPath = Path()
+    private var cachedCx = -1f
+    private var cachedCy = -1f
+    private var cachedR = -1f
+
     fun drawEarth(canvas: Canvas, cx: Float, cy: Float, radius: Float, rotDeg: Float) {
         if (radius <= 2f) return
         val tiltRad = Math.toRadians(18.0)
 
+        if (cachedCx != cx || cachedCy != cy || cachedR != radius) {
+            cachedCx = cx
+            cachedCy = cy
+            cachedR = radius
+            haloPaint.shader = RadialGradient(
+                cx, cy, radius * 1.28f,
+                intArrayOf(
+                    Color.parseColor("#3A00F3FF"),
+                    Color.parseColor("#14008CFF"),
+                    Color.TRANSPARENT
+                ),
+                floatArrayOf(0.58f, 0.82f, 1f),
+                Shader.TileMode.CLAMP
+            )
+            oceanPaint.shader = RadialGradient(
+                cx - radius * 0.34f, cy - radius * 0.34f, radius * 1.35f,
+                intArrayOf(
+                    Color.parseColor("#0B4B7A"),
+                    Color.parseColor("#042447"),
+                    Color.parseColor("#010814")
+                ),
+                floatArrayOf(0f, 0.55f, 1f),
+                Shader.TileMode.CLAMP
+            )
+        }
+
         // Outer atmosphere halo
-        haloPaint.shader = RadialGradient(
-            cx, cy, radius * 1.28f,
-            intArrayOf(
-                Color.parseColor("#3A00F3FF"),
-                Color.parseColor("#14008CFF"),
-                Color.TRANSPARENT
-            ),
-            floatArrayOf(0.58f, 0.82f, 1f),
-            Shader.TileMode.CLAMP
-        )
         canvas.drawCircle(cx, cy, radius * 1.28f, haloPaint)
 
         // Clip inside sphere
-        val clipPath = Path().apply { addCircle(cx, cy, radius, Path.Direction.CW) }
+        reusableClipPath.reset()
+        reusableClipPath.addCircle(cx, cy, radius, Path.Direction.CW)
         canvas.save()
-        canvas.clipPath(clipPath)
+        canvas.clipPath(reusableClipPath)
 
         // 3D ocean daylight-to-night gradient
-        oceanPaint.shader = RadialGradient(
-            cx - radius * 0.34f, cy - radius * 0.34f, radius * 1.35f,
-            intArrayOf(
-                Color.parseColor("#0B4B7A"),
-                Color.parseColor("#042447"),
-                Color.parseColor("#010814")
-            ),
-            floatArrayOf(0f, 0.55f, 1f),
-            Shader.TileMode.CLAMP
-        )
         canvas.drawCircle(cx, cy, radius, oceanPaint)
 
         // Latitude rings
@@ -358,6 +370,7 @@ class RotatingHexView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (width <= 0 || height <= 0) return
         val cx = width / 2f
         val cy = height / 2f
         val r = (minOf(width, height) * 0.42f).coerceAtLeast(10f)
@@ -418,6 +431,7 @@ class HoloGlobeView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (width <= 0 || height <= 0) return
         val cx = width / 2f
         val cy = height * 0.44f
         val r = (minOf(width, height) * 0.34f).coerceAtLeast(16f)
@@ -531,6 +545,7 @@ class CyberAvatarView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (width <= 0 || height <= 0) return
         val cx = width / 2f
         val floatOffset = sin(Math.toRadians((rotDeg * 2f).toDouble())).toFloat() * 3.5f
         val cy = height / 2f + floatOffset
@@ -633,14 +648,17 @@ class WaveformVisualizerView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (width <= 0 || height <= 0) return
         val count = 24
         val spacing = width.toFloat() / count
         val barWidth = (spacing * 0.52f).coerceAtLeast(3f)
         val cy = height / 2f
+        val maxH = (height * 0.92f).coerceAtLeast(2f)
+        val minH = minOf(6f, maxH)
 
         for (i in 0 until count) {
             val wave = kotlin.math.abs(sin(phase + i * 0.45f))
-            val barH = (height * 0.18f + height * 0.72f * wave * activeLevel).coerceIn(6f, height * 0.92f)
+            val barH = (height * 0.18f + height * 0.72f * wave * activeLevel).coerceIn(minH, maxH)
             val x = i * spacing + (spacing - barWidth) / 2f
             barPaint.alpha = (130 + (125 * wave)).toInt().coerceIn(90, 255)
             canvas.drawRoundRect(x, cy - barH / 2f, x + barWidth, cy + barH / 2f, 3f, 3f, barPaint)
@@ -659,6 +677,7 @@ class SparklineView @JvmOverloads constructor(
         style = Paint.Style.STROKE
         strokeWidth = 3f
     }
+    private val sparkPath = Path()
     private val animator = ValueAnimator.ofFloat(0f, (Math.PI * 2).toFloat()).apply {
         duration = 3200L
         repeatCount = ValueAnimator.INFINITE
@@ -681,14 +700,16 @@ class SparklineView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (width <= 0 || height <= 4) return
         val points = 18
-        val path = Path()
+        sparkPath.reset()
+        val usableH = (height - 8f).coerceAtLeast(2f)
         for (i in 0 until points) {
             val x = (i.toFloat() / (points - 1)) * width
             val norm = 0.5f + 0.35f * sin(shift + i * 0.65f)
-            val y = height - (norm * (height - 8f) + 4f)
-            if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            val y = height - (norm * usableH + 4f)
+            if (i == 0) sparkPath.moveTo(x, y) else sparkPath.lineTo(x, y)
         }
-        canvas.drawPath(path, linePaint)
+        canvas.drawPath(sparkPath, linePaint)
     }
 }

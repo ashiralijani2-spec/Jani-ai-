@@ -34,30 +34,41 @@ class LiveSystemTelemetry(private val context: Context) {
     private val networkExecutor = Executors.newSingleThreadExecutor()
 
     fun readSystemMetrics(): SystemMetricsSnapshot {
-        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-        val memInfo = ActivityManager.MemoryInfo()
         var memPct = 42
-        if (am != null) {
-            am.getMemoryInfo(memInfo)
-            if (memInfo.totalMem > 0) {
-                val used = memInfo.totalMem - memInfo.availMem
-                memPct = ((used.toDouble() / memInfo.totalMem.toDouble()) * 100.0).roundToInt().coerceIn(5, 98)
+        try {
+            val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            val memInfo = ActivityManager.MemoryInfo()
+            if (am != null) {
+                am.getMemoryInfo(memInfo)
+                if (memInfo.totalMem > 0) {
+                    val used = memInfo.totalMem - memInfo.availMem
+                    memPct = ((used.toDouble() / memInfo.totalMem.toDouble()) * 100.0).roundToInt().coerceIn(5, 98)
+                }
             }
+        } catch (_: Throwable) {
         }
 
-        val stat = StatFs(Environment.getDataDirectory().path)
-        val totalBytes = stat.blockCountLong * stat.blockSizeLong
-        val availBytes = stat.availableBlocksLong * stat.blockSizeLong
-        val storagePct = if (totalBytes > 0) {
-            (((totalBytes - availBytes).toDouble() / totalBytes.toDouble()) * 100.0).roundToInt().coerceIn(5, 99)
-        } else {
-            38
+        var storagePct = 38
+        try {
+            val stat = StatFs(Environment.getDataDirectory().path)
+            val totalBytes = stat.blockCountLong * stat.blockSizeLong
+            val availBytes = stat.availableBlocksLong * stat.blockSizeLong
+            if (totalBytes > 0) {
+                storagePct = (((totalBytes - availBytes).toDouble() / totalBytes.toDouble()) * 100.0)
+                    .roundToInt()
+                    .coerceIn(5, 99)
+            }
+        } catch (_: Throwable) {
         }
 
-        val runtime = Runtime.getRuntime()
-        val jvmRatio = ((runtime.totalMemory() - runtime.freeMemory()).toDouble() /
-            runtime.maxMemory().coerceAtLeast(1L).toDouble()) * 100.0
-        val cpuPct = (jvmRatio * 0.7 + 14.0).roundToInt().coerceIn(8, 95)
+        val cpuPct = try {
+            val runtime = Runtime.getRuntime()
+            val jvmRatio = ((runtime.totalMemory() - runtime.freeMemory()).toDouble() /
+                runtime.maxMemory().coerceAtLeast(1L).toDouble()) * 100.0
+            (jvmRatio * 0.7 + 14.0).roundToInt().coerceIn(8, 95)
+        } catch (_: Throwable) {
+            18
+        }
 
         return SystemMetricsSnapshot(
             cpuPercent = cpuPct,
@@ -68,10 +79,16 @@ class LiveSystemTelemetry(private val context: Context) {
     }
 
     fun isOnline(): Boolean {
-        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
-        val net = cm.activeNetwork ?: return false
-        val caps = cm.getNetworkCapabilities(net) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        return try {
+            val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+            val net = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(net) ?: return false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+        } catch (_: SecurityException) {
+            false
+        } catch (_: Throwable) {
+            false
+        }
     }
 
     fun fetchLiveWeather(city: String, onResult: (WeatherSnapshot?) -> Unit) {

@@ -33,10 +33,19 @@ class VoiceEngine(
     private val onErrorLog: (String) -> Unit
 ) : TextToSpeech.OnInitListener {
 
-    private var tts: TextToSpeech? = TextToSpeech(context.applicationContext, this)
+    private var tts: TextToSpeech? = createTtsSafe()
     private var ttsReady = false
     private var speechRecognizer: SpeechRecognizer? = null
     private val mainHandler = Handler(Looper.getMainLooper())
+
+    private fun createTtsSafe(): TextToSpeech? {
+        return try {
+            TextToSpeech(context.applicationContext, this)
+        } catch (t: Throwable) {
+            onErrorLog("TTS unavailable: ${t.localizedMessage ?: t.javaClass.simpleName}")
+            null
+        }
+    }
 
     var isUrduTtsAvailable: Boolean = false
         private set
@@ -59,50 +68,65 @@ class VoiceEngine(
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            tts?.setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build()
-            )
-            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(utteranceId: String?) {
-                    isSpeaking = true
-                }
+            try {
+                tts?.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build()
+                )
+                tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {
+                        isSpeaking = true
+                    }
 
-                override fun onDone(utteranceId: String?) {
-                    isSpeaking = false
-                    rearmRecognizerIfUserMicLockedOn(300L)
-                }
+                    override fun onDone(utteranceId: String?) {
+                        isSpeaking = false
+                        mainHandler.post { rearmRecognizerIfUserMicLockedOn(300L) }
+                    }
 
-                @Deprecated("Deprecated in Java")
-                override fun onError(utteranceId: String?) {
-                    isSpeaking = false
-                    rearmRecognizerIfUserMicLockedOn(350L)
-                }
-            })
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        isSpeaking = false
+                        mainHandler.post { rearmRecognizerIfUserMicLockedOn(350L) }
+                    }
+                })
 
-            isUrduTtsAvailable = checkAndSetUrduLocale()
-            ttsReady = true
-            mainHandler.post { onTtsStatusChanged?.invoke(isUrduTtsAvailable) }
+                isUrduTtsAvailable = checkAndSetUrduLocale()
+                ttsReady = true
+                mainHandler.post { onTtsStatusChanged?.invoke(isUrduTtsAvailable) }
+            } catch (t: Throwable) {
+                ttsReady = false
+                isUrduTtsAvailable = false
+                mainHandler.post {
+                    onErrorLog("TTS init error: ${t.localizedMessage ?: "unknown"}")
+                    onTtsStatusChanged?.invoke(false)
+                }
+            }
         } else {
             ttsReady = false
             isUrduTtsAvailable = false
-            onErrorLog("TextToSpeech initialization failed (code $status)")
-            mainHandler.post { onTtsStatusChanged?.invoke(false) }
+            mainHandler.post {
+                onErrorLog("TextToSpeech initialization failed (code $status)")
+                onTtsStatusChanged?.invoke(false)
+            }
         }
     }
 
     private fun checkAndSetUrduLocale(): Boolean {
-        val engine = tts ?: return false
-        val urPk = Locale("ur", "PK")
-        val resPk = engine.setLanguage(urPk)
-        if (resPk != TextToSpeech.LANG_MISSING_DATA && resPk != TextToSpeech.LANG_NOT_SUPPORTED) {
-            return true
+        return try {
+            val engine = tts ?: return false
+            val urPk = Locale("ur", "PK")
+            val resPk = engine.setLanguage(urPk)
+            if (resPk != TextToSpeech.LANG_MISSING_DATA && resPk != TextToSpeech.LANG_NOT_SUPPORTED) {
+                return true
+            }
+            val urBase = Locale("ur")
+            val resBase = engine.setLanguage(urBase)
+            resBase != TextToSpeech.LANG_MISSING_DATA && resBase != TextToSpeech.LANG_NOT_SUPPORTED
+        } catch (_: Throwable) {
+            false
         }
-        val urBase = Locale("ur")
-        val resBase = engine.setLanguage(urBase)
-        return resBase != TextToSpeech.LANG_MISSING_DATA && resBase != TextToSpeech.LANG_NOT_SUPPORTED
     }
 
     fun refreshUrduTtsAvailability(): Boolean {
@@ -128,22 +152,26 @@ class VoiceEngine(
         if (!ttsReady || message.isBlank()) return
         val engine = tts ?: return
 
-        when (language) {
-            ReplyLanguage.URDU -> {
-                if (!checkAndSetUrduLocale()) {
-                    // Urdu pack missing: do not speak broken gibberish; notify listener via status
-                    isUrduTtsAvailable = false
-                    mainHandler.post { onTtsStatusChanged?.invoke(false) }
-                    return
+        try {
+            when (language) {
+                ReplyLanguage.URDU -> {
+                    if (!checkAndSetUrduLocale()) {
+                        isUrduTtsAvailable = false
+                        mainHandler.post { onTtsStatusChanged?.invoke(false) }
+                        return
+                    }
                 }
+                ReplyLanguage.ENGLISH -> engine.setLanguage(Locale.US)
+                ReplyLanguage.HINDI -> engine.setLanguage(Locale("hi", "IN"))
+                ReplyLanguage.CHINESE -> engine.setLanguage(Locale.SIMPLIFIED_CHINESE)
             }
-            ReplyLanguage.ENGLISH -> engine.setLanguage(Locale.US)
-            ReplyLanguage.HINDI -> engine.setLanguage(Locale("hi", "IN"))
-            ReplyLanguage.CHINESE -> engine.setLanguage(Locale.SIMPLIFIED_CHINESE)
-        }
 
-        isSpeaking = true
-        engine.speak(message, TextToSpeech.QUEUE_FLUSH, null, "jani_tts_${System.currentTimeMillis()}")
+            isSpeaking = true
+            engine.speak(message, TextToSpeech.QUEUE_FLUSH, null, "jani_tts_${System.currentTimeMillis()}")
+        } catch (t: Throwable) {
+            isSpeaking = false
+            onErrorLog("TTS speak error: ${t.localizedMessage ?: "failed"}")
+        }
     }
 
     fun onHostForegroundChanged(foreground: Boolean) {
